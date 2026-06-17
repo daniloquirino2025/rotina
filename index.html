@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orion Cronograma Diario | DANILO QUIRINO</title>
+    <style>
+        :root {
+            --bg-claro: #f8fafc;
+            --bg-card: #ffffff;
+            --texto-principal: #1e293b;
+            --texto-secundario: #64748b;
+            --azul-foco: #0284c7;
+            --azul-leve: #e0f2fe;
+            --verde-sucesso: #16a34a;
+            --verde-leve: #dcfce7;
+            --borda: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-claro); color: var(--texto-principal); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 1.5rem; }
+
+        header { width: 100%; max-width: 700px; text-align: center; margin-bottom: 1.5rem; background: var(--bg-card); padding: 1.25rem; border-radius: 16px; border: 1px solid var(--borda); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        h1 { font-size: 1.6rem; font-weight: 800; color: var(--azul-foco); letter-spacing: 0.5px; margin-bottom: 0.25rem; }
+        .sub-header { font-size: 0.85rem; color: var(--texto-secundario); font-weight: 500; }
+
+        .controle-data { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 700px; background: var(--bg-card); border: 1px solid var(--borda); padding: 0.75rem 1.25rem; border-radius: 12px; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .btn-data { background: #ffffff; border: 1px solid var(--borda); color: var(--texto-principal); padding: 0.5rem 0.85rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: all 0.2s; }
+        .btn-data:hover { background: var(--azul-foco); color: #ffffff; border-color: var(--azul-foco); }
+        .data-atual { font-size: 1rem; font-weight: 700; color: var(--azul-foco); text-align: center; }
+
+        .barra-progresso-container { width: 100%; max-width: 700px; background: #e2e8f0; height: 12px; border-radius: 6px; margin-bottom: 1.5rem; overflow: hidden; }
+        .barra-progresso { height: 100%; width: 0%; background: var(--azul-foco); transition: width 0.4s ease; }
+
+        .container-tarefas { width: 100%; max-width: 700px; display: flex; flex-direction: column; gap: 0.75rem; }
+        
+        .card-tarefa { background: var(--bg-card); border: 1px solid var(--borda); padding: 1rem 1.25rem; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+        .card-tarefa:hover { border-color: var(--azul-foco); background-color: #fafafa; transform: translateY(-1px); }
+        
+        .info-tarefa { display: flex; flex-direction: column; gap: 0.15rem; pointer-events: none; }
+        .hora-tarefa { font-size: 0.75rem; font-weight: 700; color: var(--azul-foco); text-transform: uppercase; letter-spacing: 0.5px; }
+        .desc-tarefa { font-size: 0.95rem; font-weight: 600; color: var(--texto-principal); }
+        
+        .checkbox-custom { width: 24px; height: 24px; border: 2px solid var(--borda); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; background: #ffffff; }
+        .checkbox-custom::after { content: '?'; color: #ffffff; font-size: 0.85rem; font-weight: 900; opacity: 0; transform: scale(0.5); transition: all 0.2s; }
+
+        /* Estado Concluido */
+        .card-tarefa.concluido { border-color: var(--verde-sucesso); background-color: var(--verde-leve); }
+        .card-tarefa.concluido .desc-tarefa { color: var(--texto-secundario); text-decoration: line-through; }
+        .card-tarefa.concluido .checkbox-custom { background: var(--verde-sucesso); border-color: var(--verde-sucesso); }
+        .card-tarefa.concluido .checkbox-custom::after { opacity: 1; transform: scale(1); }
+
+        footer { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; max-width: 700px; margin-top: 2rem; border-top: 1px solid var(--borda); padding-top: 1rem; align-items: center; }
+        .btn-backup { background: #ffffff; color: var(--texto-principal); border: 1px solid var(--borda); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.75rem; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .btn-backup:hover { background: #f1f5f9; border-color: var(--texto-secundario); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>MISSAO DIARIA SEFAZ-AL</h1>
+        <div class="sub-header">Mantenha a Linha de Producao Ativa u Operador Danilo Quirino</div>
+    </header>
+
+    <section class="controle-data">
+        <button class="btn-data" onclick="alterarDia(-1)">&larr; Voltar</button>
+        <div class="data-atual" id="labelData">17/06/2026</div>
+        <button class="btn-data" onclick="alterarDia(1)">Avancar &rarr;</button>
+    </section>
+
+    <div class="barra-progresso-container">
+        <div class="barra-progresso" id="progresso"></div>
+    </div>
+
+    <section class="container-tarefas" id="listaTarefas"></section>
+
+    <footer>
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <button class="btn-backup" onclick="exportarDadosJSON()">?? Exportar Progresso</button>
+            <button class="btn-backup" onclick="document.getElementById('fileImport').click()">?? Importar Progresso</button>
+        </div>
+        <input type="file" id="fileImport" style="display: none;" accept=".json" onchange="importarDadosJSON(this)">
+        <div style="font-size: 0.75rem; color: var(--azul-foco); font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase;">
+            "Essa e minha praia. Nasci para fazer isso."
+        </div>
+    </footer>
+
+    <script>
+        const DATA_LIMITE_MIN = new Date(2026, 5, 17); 
+        const DATA_LIMITE_MAX = new Date(2026, 11, 31); 
+
+        const rotinaSemana = [
+            { hora: "04:00", desc: "Oracao (Tercor / Homilia)" },
+            { hora: "05:00 - 07:00", desc: "Estudo - Bloco 01" },
+            { hora: "07:00", desc: "Cafe + Banho" },
+            { hora: "08:00", desc: "Trabalho / Burocracias" },
+            { hora: "09:00 - 13:00", desc: "Estudo - Bloco 02 (Foco Total)" },
+            { hora: "13:00", desc: "Almoco + Tarefas Domesticas" },
+            { hora: "14:00 - 17:00", desc: "Estudo - Bloco 03" },
+            { hora: "17:00 - 18:00", desc: "Caminhada / Contemplacao" },
+            { hora: "18:00 - 19:00", desc: "Jantar + Tarefas Domesticas" },
+            { hora: "19:00 - 20:00", desc: "Estudo - Bloco 04" },
+            { hora: "20:00", desc: "Preparar para Dormir + Falar com a Mae" }
+        ];
+
+        const rotinaDomingo = [
+            { hora: "04:00 - 06:00", desc: "Estudo Matinal - Bloco Domingo 01" },
+            { hora: "06:00", desc: "Cafe + Banho" },
+            { hora: "07:00 - 09:00", desc: "Missa" },
+            { hora: "09:00 - 12:00", desc: "Estudo - Bloco Domingo 02" },
+            { hora: "12:00", desc: "Almoco" },
+            { hora: "13:00 - 16:00", desc: "Estudo - Bloco Domingo 03" },
+            { hora: "16:00 - 17:00", desc: "Caminhada / Contemplacao" },
+            { hora: "17:00", desc: "Jantar" },
+            { hora: "18:00 - 20:00", desc: "Filme (Descanso Estrategico)" },
+            { hora: "20:00", desc: "Preparar para Dormir + Falar com a Mae" }
+        ];
+
+        let dataAlvo = new Date();
+        if (dataAlvo < DATA_LIMITE_MIN || dataAlvo > DATA_LIMITE_MAX) {
+            dataAlvo = new Date(2026, 5, 17);
+        }
+
+        let dbCronograma = JSON.parse(localStorage.getItem('orion_cronograma_danilo')) || {};
+
+        function formatarChaveData(d) {
+            let dia = d.getDate().toString().padStart(2, '0');
+            let mes = (d.getMonth() + 1).toString().padStart(2, '0');
+            return `${dia}/${mes}/${d.getFullYear()}`;
+        }
+
+        function renderizarPagina() {
+            const chave = formatarChaveData(dataAlvo);
+            document.getElementById('labelData').innerText = `${chave} (${obterNomeDiaSemana(dataAlvo)})`;
+            
+            const ehDomingo = dataAlvo.getDay() === 0;
+            const rotinaAtual = ehDomingo ? rotinaDomingo : rotinaSemana;
+            
+            if (!dbCronograma[chave]) {
+                dbCronograma[chave] = Array(rotinaAtual.length).fill(false);
+            }
+
+            const container = document.getElementById('listaTarefas');
+            container.innerHTML = "";
+
+            rotinaAtual.forEach((tarefa, index) => {
+                const checked = dbCronograma[chave][index];
+                const card = document.createElement('div');
+                card.className = `card-tarefa ${checked ? 'concluido' : ''}`;
+                card.setAttribute('data-index', index);
+                card.onclick = () => alternarEstadoTarefa(index);
+
+                card.innerHTML = `
+                    <div class="info-tarefa">
+                        <span class="hora-tarefa">${tarefa.hora}</span>
+                        <span class="desc-tarefa">${tarefa.desc}</span>
+                    </div>
+                    <div class="checkbox-custom"></div>
+                `;
+                container.appendChild(card);
+            });
+
+            atualizarBarraProgresso();
+        }
+
+        function obterNomeDiaSemana(d) {
+            const dias = ["Domingo", "Segunda-feira", "Terca-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sabado"];
+            return dias[d.getDay()];
+        }
+
+        function alternarEstadoTarefa(index) {
+            const chave = formatarChaveData(dataAlvo);
+            dbCronograma[chave][index] = !dbCronograma[chave][index];
+            localStorage.setItem('orion_cronograma_danilo', JSON.stringify(dbCronograma));
+            renderizarPagina();
+        }
+
+        function atualizarBarraProgresso() {
+            const chave = formatarChaveData(dataAlvo);
+            const arrayChecks = dbCronograma[chave] || [];
+            if (arrayChecks.length === 0) return;
+
+            const concluidas = arrayChecks.filter(item => item === true).length;
+            const pct = Math.round((concluidas / arrayChecks.length) * 100);
+            
+            document.getElementById('progresso').style.width = `${pct}%`;
+        }
+
+        function alterarDia(direcao) {
+            const novaData = new Date(dataAlvo);
+            novaData.setDate(novaData.getDate() + direcao);
+
+            if (novaData >= DATA_LIMITE_MIN && novaData <= DATA_LIMITE_MAX) {
+                dataAlvo = novaData;
+                renderizarPagina();
+            }
+        }
+
+        function exportarDadosJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dbCronograma));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "orion_backup_cronograma.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importarDadosJSON(input) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                try {
+                    const dadosImportados = JSON.parse(reader.result);
+                    if (typeof dadosImportados === 'object') {
+                        dbCronograma = dadosImportados;
+                        localStorage.setItem('orion_cronograma_danilo', JSON.stringify(dbCronograma));
+                        alert("Historico do cronograma carregado!");
+                        renderizarPagina();
+                    } else { alert("Arquivo invalido."); }
+                } catch (e) { alert("Erro ao ler arquivo."); }
+            };
+            if(input.files[0]) reader.readAsText(input.files[0]);
+        }
+
+        window.onload = renderizarPagina;
+    </script>
+</body>
+</html>
